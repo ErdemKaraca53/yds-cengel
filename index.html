@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YDS Çengel</title>
+  <meta name="description" content="YDS kelimeleriyle çengel bulmaca çözerek kelime çalışın.">
+  <link rel="stylesheet" href="css/style.css?v=17">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">Y</span>
+        <div>
+          <h1>YDS Çengel</h1>
+          <p class="tagline">İpucu kutuda Türkçe, cevap İngilizce. Ok, cevabın yönünü gösterir.</p>
+        </div>
+      </div>
+      <nav class="tabs" role="tablist" aria-label="Sayfalar">
+        <button type="button" role="tab" data-view="puzzle" aria-selected="true">Bulmaca</button>
+        <button type="button" role="tab" data-view="stats" aria-selected="false">Analiz</button>
+      </nav>
+      <div class="timer" id="timer" aria-label="Süre">00:00</div>
+    </div>
+  </header>
+
+  <main class="wrap" id="puzzleView">
+    <section class="toolbar" aria-label="Bulmaca ayarları">
+      <div class="chips" role="radiogroup" aria-label="Bölüm" id="sectionChips"></div>
+      <button class="btn btn-primary" id="newBtn" type="button">Yeni bulmaca</button>
+    </section>
+
+    <div class="layout">
+      <section class="board-col">
+        <div class="clue-bar" id="clueBar" aria-live="polite">
+          <span class="clue-bar-num" id="clueBarNum"></span>
+          <span class="clue-bar-text" id="clueBarText">Bir kareye ya da ipucuna dokunarak başla</span>
+        </div>
+
+        <div class="board-wrap">
+          <div class="board" id="board" role="grid" aria-label="Bulmaca"></div>
+          <input id="hiddenInput" class="hidden-input" type="text" inputmode="text"
+                 autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false"
+                 aria-label="Harf gir">
+        </div>
+
+        <div class="actions">
+          <button class="btn" id="checkBtn" type="button">Kontrol et</button>
+          <button class="btn" id="revealLetterBtn" type="button">Harf aç</button>
+          <button class="btn" id="revealWordBtn" type="button">Kelimeyi aç</button>
+          <button class="btn btn-ghost" id="revealAllBtn" type="button">Çözümü göster</button>
+        </div>
+        <p class="status" id="status" aria-live="polite"></p>
+      </section>
+
+    </div>
+  </main>
+
+  <main class="wrap stats" id="statsView" hidden></main>
+
+  <dialog class="result" id="resultDialog">
+    <form method="dialog">
+      <h2 id="resultTitle">Tebrikler!</h2>
+      <p id="resultSummary"></p>
+      <h3>Bu bulmacadaki kelimeler</h3>
+      <ul class="word-review" id="wordReview"></ul>
+      <div class="result-actions">
+        <button class="btn btn-ghost" value="stats">Analize git</button>
+        <button class="btn" value="close">Kapat</button>
+        <button class="btn btn-primary" value="new" id="resultNewBtn">Yeni bulmaca</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/data.js?v=17"></script>
+  <script src="js/wordService.js?v=17"></script>
+  <script src="js/statsService.js?v=17"></script>
+  <script src="js/rotationService.js?v=17"></script>
+  <script src="js/generator.js?v=17"></script>
+  <script src="js/statsView.js?v=17"></script>
+  <script src="js/app.js?v=17"></script>
+</body>
+</html>
