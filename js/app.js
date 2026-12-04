@@ -55,7 +55,8 @@
       if (dialog.returnValue === 'stats') showView('stats');
     });
 
-    input.addEventListener('beforeinput', onBeforeInput);
+    input.addEventListener('input', onInput);
+    input.addEventListener('compositionend', () => setTimeout(resetInput, 0));
     input.addEventListener('keydown', onKeyDown);
     window.addEventListener('resize', sizeBoard);
     boardEl.addEventListener('animationend', (e) => e.target.classList.remove('pop'));
@@ -351,6 +352,7 @@
 
   // ---------- Etkileşim ----------
   function focusInput() {
+    resetInput();
     input.focus({ preventScroll: true });
   }
 
@@ -376,12 +378,44 @@
     focusInput();
   }
 
-  function onBeforeInput(e) {
-    e.preventDefault();
-    if (solved) return;
-    if (e.inputType === 'deleteContentBackward') return backspace();
-    const text = (e.data || '').replace(/[ıİ]/g, 'I').toUpperCase().replace(/[^A-Z]/g, '');
-    for (const ch of text) typeLetter(ch);
+  // Mobil klavyeler (özellikle Android/Gboard) harfleri "kelime oluşturma"
+  // (composition) modunda gönderir: her tuşta e.data tüm kelimeyi taşır ve
+  // beforeinput iptal edilemez. Bu yüzden gizli kutunun değerini izleyip sadece
+  // farkı işliyoruz. Kutu her zaman bir boşlukla (SENTINEL) başlar; boşluk
+  // silinirse bu, kutu boşken basılan geri tuşu demektir.
+  const SENTINEL = ' ';
+  let typedBuf = '';
+
+  function resetInput() {
+    typedBuf = '';
+    input.value = SENTINEL;
+    try { input.setSelectionRange(1, 1); } catch (e) { /* bazı tarayıcılar */ }
+  }
+
+  const toLetter = (ch) => {
+    const u = ch.replace(/[ıİ]/g, 'I').toUpperCase();
+    return /^[A-Z]$/.test(u) ? u : '';
+  };
+
+  function onInput(e) {
+    const v = input.value;
+    if (solved || !puzzle) { resetInput(); return; }
+    if (!v.startsWith(SENTINEL)) {
+      // Sentinel silindi: boş kutuda geri tuşu
+      for (let i = 0; i < typedBuf.length; i++) backspace();
+      backspace();
+      resetInput();
+      return;
+    }
+    const now = v.slice(SENTINEL.length);
+    // Önceki hâl ile ortak başlangıç; fazlası silinmiş, eksiği yeni yazılmış
+    let k = 0;
+    while (k < now.length && k < typedBuf.length && now[k] === typedBuf[k]) k++;
+    for (let i = typedBuf.length - 1; i >= k; i--) if (toLetter(typedBuf[i])) backspace();
+    for (const ch of now.slice(k)) { const L = toLetter(ch); if (L) typeLetter(L); }
+    typedBuf = now;
+    // Kelime oluşturma sürmüyorsa kutuyu hemen sıfırla (masaüstü, iOS)
+    if (!e.isComposing) resetInput();
   }
 
   function onKeyDown(e) {
